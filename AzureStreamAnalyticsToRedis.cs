@@ -8,8 +8,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
+using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -28,11 +27,12 @@ namespace AzureStreamAnalyticsToRedisFunction
             redis = ConnectionMultiplexer.Connect(redisConnectionString);
         }
 
-        [FunctionName("AzureStreamAnalyticsToRedis")]
+        [Function("AzureStreamAnalyticsToRedis")]
         public static async Task<IActionResult> Run(
             [HttpTrigger(AuthorizationLevel.Function, "post", Route = null)] HttpRequest req,
-            ILogger log)
+            FunctionContext context)
         {
+            ILogger log = context.GetLogger("AzureStreamAnalyticsToRedis");
             string requestBody = (await req.ReadRequestBodyAsStringAsync())?.Trim();
 
             if (string.IsNullOrEmpty(requestBody))
